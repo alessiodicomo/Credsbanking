@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 SWoC Discord
+    url: https://discord.gg/eHkSQYnamb
+    about: Questions about Social Winter of Code or getting started
+  - name: 🔒 Report a security or privacy problem
+    url: https://github.com/sreerevanth/Credsbanking/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue

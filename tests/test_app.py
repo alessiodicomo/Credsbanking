@@ -26,6 +26,7 @@ def test_home_renders():
 def test_page_renders(page):
     def script(page_name):
         import sys
+
         import streamlit as st
         sys.path.insert(0, ".")
         st.session_state.setdefault("lang", "en")
@@ -39,6 +40,7 @@ def test_page_renders(page):
 def test_chat_demo_reaches_results_in_hindi_and_english():
     def script():
         import sys
+
         import streamlit as st
         sys.path.insert(0, ".")
         st.session_state.setdefault("_pages", {})
@@ -57,6 +59,7 @@ def test_chat_demo_reaches_results_in_hindi_and_english():
 def test_officer_queue_is_seeded():
     def script():
         import sys
+
         import streamlit as st
         sys.path.insert(0, ".")
         st.session_state.setdefault("lang", "en")
@@ -66,3 +69,26 @@ def test_officer_queue_is_seeded():
     assert not at.exception
     from creditsetu import store
     assert store.count() >= 6
+
+
+def test_officer_page_locks_with_pin(monkeypatch):
+    monkeypatch.setenv("CREDITSETU_OFFICER_PIN", "2468")
+
+    def script():
+        import sys
+
+        import streamlit as st
+        sys.path.insert(0, ".")
+        st.session_state.setdefault("lang", "en")
+        from ui import officer
+        officer.render()
+
+    at = AppTest.from_function(script, default_timeout=60).run()
+    assert not at.exception
+    assert not at.dataframe, "queue must stay hidden until the PIN is entered"
+    at.text_input[0].input("0000")
+    at.button[0].click().run()
+    assert at.error and not at.dataframe
+    at.text_input[0].input("2468")
+    at.button[0].click().run()
+    assert not at.exception and at.dataframe

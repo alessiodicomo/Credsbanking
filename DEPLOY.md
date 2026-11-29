@@ -8,7 +8,7 @@ The app is a single Streamlit project with no external services, so it deploys i
 2. Go to **https://share.streamlit.io** and sign in with your GitHub account.
 3. Click **Create app → Deploy a public app from GitHub**.
 4. Fill in:
-   - **Repository:** `sreerevanth/CreditSetu`
+   - **Repository:** `sreerevanth/Credsbanking`
    - **Branch:** `main`
    - **Main file path:** `app.py`
    - **App URL:** pick something short, e.g. `creditsetu`
@@ -45,3 +45,25 @@ Set `ANTHROPIC_API_KEY` as an environment variable to enable Claude mode.
 - [ ] Switch to **हिन्दी** and send one message
 - [ ] Open **Bank officer** and click a file
 - [ ] Have `data/sample_statement_sunita.pdf` and `data/sample_quotation_photo.jpg` downloaded, to show uploads live
+
+## Running the REST API
+
+The API is a separate process from the Streamlit app and uses the same `CREDITSETU_DB`:
+
+```bash
+pip install -r requirements.txt && pip install -e .
+CREDITSETU_OFFICER_TOKEN=change-me uvicorn creditsetu.api:app --host 0.0.0.0 --port 8000
+```
+
+With Docker, override the command:
+
+```bash
+docker run -p 8000:8000 -e CREDITSETU_OFFICER_TOKEN=change-me creditsetu \
+  uvicorn creditsetu.api:app --host 0.0.0.0 --port 8000
+```
+
+## Locking the bank workspace
+
+Set `CREDITSETU_OFFICER_PIN` (an environment variable, or a Streamlit Cloud secret exposed as one)
+to require a PIN before the bank-officer page opens. This is demo-grade protection; use real
+authentication before handling real applications. See [SECURITY.md](SECURITY.md).

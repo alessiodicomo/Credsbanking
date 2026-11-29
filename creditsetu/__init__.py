@@ -9,4 +9,4 @@ The core is deliberately deterministic:
 - ``explain``    writes plain-language summaries (template-based, optionally via an LLM)
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+import os
 from datetime import datetime
 
 import pandas as pd
@@ -28,6 +30,9 @@ T = {
         "reset": "Reset demo queue", "reset_done": "Demo queue reset.",
         "privacy": "Gender and caste category are not shared with the bank unless the owner applies under a scheme that requires them by law.",
         "avg_in": "Avg monthly income", "surplus": "Avg monthly surplus", "digital": "Digital share", "bounces": "Bounced payments",
+        "lock": "This workspace is for bank staff. Enter the officer PIN to continue.", "pin": "Officer PIN",
+        "unlock": "Unlock", "bad_pin": "That PIN isn't right.", "lock_out": "Lock workspace",
+        "branch_locked": "Demo Co-operative Bank · Bhilwara branch (fictional) · PIN protected",
     },
     "hi": {
         "title": "बैंक अधिकारी वर्कस्पेस", "branch": "डेमो को-ऑपरेटिव बैंक · भीलवाड़ा शाखा (काल्पनिक) · डेमो मोड, लॉगिन नहीं",
@@ -45,6 +50,9 @@ T = {
         "reset": "डेमो कतार रीसेट करें", "reset_done": "डेमो कतार रीसेट हो गई।",
         "privacy": "लिंग और जाति वर्ग बैंक को तभी दिखते हैं जब मालिक किसी ऐसी योजना में आवेदन करे जिसमें क़ानूनन इनकी ज़रूरत हो।",
         "avg_in": "औसत मासिक आय", "surplus": "औसत मासिक बचत", "digital": "डिजिटल हिस्सा", "bounces": "बाउंस भुगतान",
+        "lock": "यह वर्कस्पेस बैंक कर्मचारियों के लिए है। आगे बढ़ने के लिए अधिकारी PIN डालें।", "pin": "अधिकारी PIN",
+        "unlock": "खोलें", "bad_pin": "PIN सही नहीं है।", "lock_out": "वर्कस्पेस बंद करें",
+        "branch_locked": "डेमो को-ऑपरेटिव बैंक · भीलवाड़ा शाखा (काल्पनिक) · PIN से सुरक्षित",
     },
 }
 
@@ -60,13 +68,39 @@ def _ago(iso: str) -> str:
     return f"{days}d ago" if lang() == "en" else f"{days} दिन पहले"
 
 
+def officer_pin() -> str:
+    """The PIN that guards this page, from ``CREDITSETU_OFFICER_PIN``. Empty means demo mode (no lock)."""
+    return os.environ.get("CREDITSETU_OFFICER_PIN", "").strip()
+
+
+def _unlocked(t: dict) -> bool:
+    pin = officer_pin()
+    if not pin or st.session_state.get("officer_ok"):
+        return True
+    st.markdown(f"## 🏦 {t['title']}")
+    st.info(t["lock"])
+    with st.form("officer_lock"):
+        given = st.text_input(t["pin"], type="password")
+        if st.form_submit_button(t["unlock"]):
+            if hmac.compare_digest(given.strip(), pin):
+                st.session_state.officer_ok = True
+                st.rerun()
+            st.error(t["bad_pin"])
+    return False
+
+
 def render() -> None:
     t = T[lang()]
+    if not _unlocked(t):
+        return
     labels = store.STATUS_LABELS[lang()]
     demo_seed.seed()
     head, btn = st.columns([4, 1])
     head.markdown(f"## 🏦 {t['title']}")
-    head.caption(t["branch"])
+    head.caption(t["branch_locked"] if officer_pin() else t["branch"])
+    if officer_pin() and head.button(t["lock_out"]):
+        st.session_state.pop("officer_ok", None)
+        st.rerun()
     if btn.button(t["reset"], width="stretch"):
         demo_seed.seed(force=True)
         st.session_state.pop("officer_sel", None)

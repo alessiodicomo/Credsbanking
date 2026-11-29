@@ -13,7 +13,7 @@ from creditsetu.explain import template_summary
 from creditsetu.models import Applicant
 from creditsetu.score import _inr
 from creditsetu.statement import read_statement
-from ui.common import case, lang, md_bold, render_application, render_profile, render_schemes, render_score, u
+from ui.common import case, lang, md_bold, render_application, render_profile, render_schemes, render_score
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample_statement_sunita.csv"
 

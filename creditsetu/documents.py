@@ -122,8 +122,8 @@ def _ocr_engine():
 
 def ocr_lines(image_bytes: bytes) -> list[tuple[str, float, float, float]]:
     """Return [(text, confidence, x, y)] using on-device OCR."""
-    from PIL import Image
     import numpy as np
+    from PIL import Image
 
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
     if max(img.size) > 2000:

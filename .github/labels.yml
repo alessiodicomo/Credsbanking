@@ -1,0 +1,100 @@
+# Labels for CreditSetu. Synced to GitHub by .github/workflows/labels.yml.
+# SWoC Season 7 difficulty tiers: level1 = Base Camp (+20), level2 = The Ascent (+30), level3 = Summit Push (+40).
+
+# --- Social Winter of Code
+- name: swoc-7
+  color: "1D76DB"
+  description: "Social Winter of Code Season 7"
+- name: level1
+  color: "0E8A16"
+  description: "SWoC Base Camp · Easy · +20 points"
+- name: level2
+  color: "FBCA04"
+  description: "SWoC The Ascent · Medium · +30 points"
+- name: level3
+  color: "D93F0B"
+  description: "SWoC Summit Push · Hard · +40 points"
+- name: good first issue
+  color: "7057FF"
+  description: "Good for newcomers"
+- name: help wanted
+  color: "008672"
+  description: "Maintainers would love a contributor on this"
+
+# --- Type
+- name: bug
+  color: "D73A4A"
+  description: "Something isn't working"
+- name: enhancement
+  color: "A2EEEF"
+  description: "New feature or improvement"
+- name: documentation
+  color: "0075CA"
+  description: "Docs only"
+- name: testing
+  color: "BFD4F2"
+  description: "Tests only"
+- name: translation
+  color: "C5DEF5"
+  description: "Language and localisation (Hindi, Marathi, Tamil...)"
+- name: accessibility
+  color: "5319E7"
+  description: "Accessibility improvements"
+- name: security
+  color: "B60205"
+  description: "Security or privacy"
+- name: refactor
+  color: "E4E669"
+  description: "Code quality, no behaviour change"
+- name: question
+  color: "D876E3"
+  description: "Further information is requested"
+
+# --- Area
+- name: "area: engine"
+  color: "16233F"
+  description: "Scheme engine, readiness score, cash-flow profile"
+- name: "area: scheme-data"
+  color: "22335C"
+  description: "data/schemes.json: rules, sources, translations"
+- name: "area: agent"
+  color: "8F5410"
+  description: "Offline / Claude chat agent and NLU"
+- name: "area: ui"
+  color: "E8A33D"
+  description: "Streamlit pages"
+- name: "area: api"
+  color: "23694A"
+  description: "REST API and CLI"
+- name: "area: documents"
+  color: "4A5568"
+  description: "Bank statement and quotation readers"
+- name: "area: devops"
+  color: "EDE6D6"
+  description: "CI, Docker, deployment"
+
+# --- Status
+- name: needs triage
+  color: "EDEDED"
+  description: "Not reviewed by a maintainer yet; please don't start"
+- name: assigned
+  color: "C2E0C6"
+  description: "Someone is working on this"
+- name: blocked
+  color: "000000"
+  description: "Waiting on something else"
+- name: ready for review
+  color: "0E8A16"
+  description: "PR is ready for a maintainer"
+- name: changes requested
+  color: "F9D0C4"
+  description: "Reviewer feedback needs addressing"
+- name: duplicate
+  color: "CFD3D7"
+  description: "This issue or pull request already exists"
+- name: invalid
+  color: "E4E669"
+  description: "Not valid or spam; earns no SWoC points"
+- name: wontfix
+  color: "FFFFFF"
+  description: "This will not be worked on"

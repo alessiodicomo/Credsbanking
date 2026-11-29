@@ -1,0 +1,63 @@
+name: 🐛 Bug report
+description: Something in CreditSetu isn't working
+title: "[Bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't paste real bank statements, Aadhaar/PAN numbers or other personal data.** Use the synthetic data in `data/`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Chat with Setu
+        2. Type "मैं दर्जी हूँ, तीन लाख चाहिए"
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where?
+      options:
+        - Chat agent (offline)
+        - Chat agent (Claude)
+        - Guided flow
+        - Bank officer workspace
+        - Application tracking
+        - Statement / quotation reading
+        - REST API or CLI
+        - Scheme results / rules
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [English, हिन्दी, Hinglish, Not relevant]
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, browser, and whether you ran locally, in Docker or on Streamlit Cloud.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or screenshots
+      render: shell
+  - type: checkboxes
+    id: swoc
+    attributes:
+      label: Social Winter of Code
+      options:
+        - label: I'm a SWoC Season 7 contributor and would like to work on this

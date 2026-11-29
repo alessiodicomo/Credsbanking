@@ -13,6 +13,7 @@ The LLM never decides eligibility; it can only rephrase these results.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -23,8 +24,13 @@ DEFAULT_RULES = Path(__file__).resolve().parent.parent / "data" / "schemes.json"
 UNKNOWN = "unknown"
 
 
+def rules_path() -> Path:
+    """The rules file in use: ``CREDITSETU_RULES`` if set, else the bundled ``data/schemes.json``."""
+    return Path(os.environ.get("CREDITSETU_RULES") or DEFAULT_RULES)
+
+
 def load_rules(path: Optional[Path] = None) -> dict:
-    with open(path or DEFAULT_RULES, encoding="utf-8") as f:
+    with open(path or rules_path(), encoding="utf-8") as f:
         return json.load(f)
 
 
