@@ -6,15 +6,18 @@
 
 *Setu* (सेतु) means **bridge**.
 
+[![SWoC Season 7](https://img.shields.io/badge/SWoC-Season%207-1D76DB?style=flat-square&logo=snowflake&logoColor=white)](https://www.swoc.in/)
+[![CI](https://github.com/sreerevanth/Credsbanking/actions/workflows/ci.yml/badge.svg)](https://github.com/sreerevanth/Credsbanking/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-16233F?style=flat-square)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-16233F?style=flat-square&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/app-Streamlit-E8A33D?style=flat-square&logo=streamlit&logoColor=white)
 ![Languages](https://img.shields.io/badge/English%20%7C%20हिन्दी-full%20UI-8F5410?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-35%20passing-23694A?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-63%20passing-23694A?style=flat-square)
 ![Agent](https://img.shields.io/badge/agent-offline%20%2B%20Claude-22335C?style=flat-square)
 
-**Hackathon theme:** MSME Finance and Compliance · **Problem 3.2:** Viable small businesses cannot reach formal credit or the schemes meant for them
+Open-source and part of **[Social Winter of Code Season 7](https://www.swoc.in/)** ❄️ · [Start contributing →](CONTRIBUTING.md)
 
-[What it does](#-what-creditsetu-does) · [Product tour](#-product-tour) · [How it works](#%EF%B8%8F-how-it-works) · [Run it](#-run-it) · [Deploy](DEPLOY.md) · [Responsible AI](#%EF%B8%8F-responsible-ai-by-design) · [Research](research/)
+[What it does](#-what-creditsetu-does) · [Product tour](#-product-tour) · [How it works](#%EF%B8%8F-how-it-works) · [Run it](#-run-it) · [API & CLI](#-rest-api-and-cli) · [Deploy](DEPLOY.md) · [Responsible AI](#%EF%B8%8F-responsible-ai-by-design) · [Contribute](#%EF%B8%8F-contributing-swoc-season-7) · [Research](research/)
 
 </div>
 
@@ -96,20 +99,57 @@ flowchart LR
 ## 🚀 Run it
 
 ```bash
-git clone https://github.com/sreerevanth/CreditSetu.git
-cd CreditSetu
+git clone https://github.com/sreerevanth/Credsbanking.git
+cd Credsbanking
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install -e .                                     # adds the `creditsetu` command
 streamlit run app.py
 ```
 
 Open http://localhost:8501. Optional Claude mode: paste a key under **AI mode** in the sidebar, or `export ANTHROPIC_API_KEY=...`.
 
-**Run the tests** (engine, fairness, agent conversations in both languages, Claude tool loop with a fake client, UI smoke tests):
+**Run the tests** (engine, fairness, agent conversations in both languages, Claude tool loop with a fake client, REST API, CLI, scheme-data validation, UI smoke tests):
 
 ```bash
 pip install -r requirements-dev.txt
 pytest -q
+ruff check .
+```
+
+**Optional settings** (see [`.env.example`](.env.example)): `CREDITSETU_OFFICER_PIN` locks the bank workspace behind a PIN, `CREDITSETU_OFFICER_TOKEN` turns on the officer API, `CREDITSETU_RULES` points at a different rules file, and `CREDITSETU_DB` sets where applications are stored.
+
+## 🔌 REST API and CLI
+
+The same engine runs without the UI, so a **WhatsApp bot, an SHG federation's app or a bank's own system** can use it.
+
+```bash
+creditsetu api --reload          # interactive docs at http://localhost:8000/docs
+```
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | Version, scheme count, when the rules were last checked |
+| `GET /v1/schemes?lang=hi` | Every scheme with its official sources |
+| `POST /v1/eligibility` | Cited scheme results and a cheapest-first plan for an applicant |
+| `POST /v1/statements/parse` | Read a CSV/PDF statement (in memory, not stored) into transactions and a cash-flow profile |
+| `POST /v1/analyze` | Profile + scheme results + plan + explainable readiness score |
+| `POST /v1/applications` | Send a file to the bank queue. **Refused unless `owner_approved: true`** |
+| `GET /v1/applications/{ref}` | Owner-side tracking: status, officer note, timeline |
+| `GET/PATCH /v1/officer/applications…` | Officer queue and status updates. Off unless `CREDITSETU_OFFICER_TOKEN` is set; send `Authorization: Bearer <token>` |
+
+```bash
+curl -s localhost:8000/v1/eligibility -H 'content-type: application/json' \
+  -d '{"applicant": {"trade": "tailor", "loan_amount": 300000, "is_new_unit": false, "age": 34, "has_default": false}}'
+```
+
+The **CLI** gives the same answers in a terminal:
+
+```bash
+creditsetu schemes                                   # every scheme and its sources
+creditsetu check --trade tailor --amount 300000 --existing --age 34 --no-default \
+                 --statement data/sample_statement_sunita.csv          # add --lang hi or --json
+creditsetu rules validate                            # check data/schemes.json (CI runs this too)
 ```
 
 **Deploy a free public link:** see [DEPLOY.md](DEPLOY.md) (Streamlit Community Cloud in about 5 minutes; Docker and Hugging Face Spaces also covered).
@@ -144,12 +184,17 @@ CreditSetu/
 │   ├── application.py         # Draft application, checklist, JSON loan file
 │   ├── case.py                # One pipeline shared by chat, guided flow and seeding
 │   ├── store.py               # SQLite application store + status events
+│   ├── api.py                 # REST API (FastAPI) for other channels
+│   ├── cli.py                 # `creditsetu` command line
+│   ├── rules_check.py         # Validator for data/schemes.json
 │   ├── demo_seed.py           # Six fictional businesses for the bank queue
 │   └── synthetic.py           # Synthetic statement generator
 ├── data/                      # schemes.json + synthetic statement (CSV/PDF) + quotation photo
-├── tests/                     # 35 tests
+├── tests/                     # 63 tests
 ├── research/                  # Problem, scheme rules, users, landscape, design decisions
-├── DEPLOY.md · Dockerfile · packages.txt
+├── .github/                   # CI, label config, issue and PR templates
+├── CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md · LICENSE
+├── DEPLOY.md · Dockerfile · packages.txt · pyproject.toml
 └── docs/screenshots/
 ```
 
@@ -173,11 +218,29 @@ Full rules with sources: [research/02-scheme-rules.md](research/02-scheme-rules.
 - [x] PDF statements and quotation-photo OCR
 - [x] Owner approval, bank officer workspace, live tracking
 - [x] Deployable (Streamlit Cloud / Docker)
+- [x] REST API and CLI, scheme-data validator, CI
+- [x] PIN lock for the bank workspace, token auth for the officer API
 - [ ] WhatsApp channel with voice notes
 - [ ] More languages (Marathi, Tamil, Telugu, Bengali)
 - [ ] Account Aggregator consent flow instead of uploads; hand-off to JanSamarth / Udyamimitra
 - [ ] **Field pilot** with one SHG federation and one bank branch; calibrate the score on repayment outcomes
 - [ ] Bank SSO and Postgres for production
+
+## ❄️ Contributing (SWoC Season 7)
+
+CreditSetu is a **Social Winter of Code Season 7** project. Issues are graded like the SWoC trail:
+
+| Label | Tier | Points |
+|---|---|---|
+| [`level1`](https://github.com/sreerevanth/Credsbanking/issues?q=is%3Aopen+label%3Alevel1) | 🏕️ Base Camp: docs, tests, translations, small fixes | +20 |
+| [`level2`](https://github.com/sreerevanth/Credsbanking/issues?q=is%3Aopen+label%3Alevel2) | 🧗 The Ascent: features across a few files | +30 |
+| [`level3`](https://github.com/sreerevanth/Credsbanking/issues?q=is%3Aopen+label%3Alevel3) | 🏔️ Summit Push: integrations and architecture | +40 |
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+2. Pick an open [`swoc-7`](https://github.com/sreerevanth/Credsbanking/issues?q=is%3Aopen+label%3Aswoc-7) issue and comment with your plan to get assigned.
+3. Open a PR that links the issue. Merged PRs earn points on the [SWoC leaderboard](https://www.swoc.in/).
+
+Good places to help: **new Indian languages**, **more bank statement formats**, **more schemes with sources**, the **WhatsApp channel**, and **production storage**.
 
 ## 🔬 Research
 
@@ -185,12 +248,12 @@ Full rules with sources: [research/02-scheme-rules.md](research/02-scheme-rules.
 
 ## ⚠️ Disclaimer
 
-CreditSetu is a hackathon build, not financial advice and not a lender. Scheme rules are simplified from official sources as of November 2026 and can change; always confirm on the official scheme page or with your bank. All names, businesses, statements and documents in the demo are fictional.
+CreditSetu is an open-source project, not financial advice and not a lender. Scheme rules are simplified from official sources as of November 2026 and can change; always confirm on the official scheme page or with your bank. All names, businesses, statements and documents in the demo are fictional.
 
 ---
 
 <div align="center">
 
-Built by **[Sreerevanth](https://github.com/sreerevanth)** for the MSME Finance and Compliance hackathon track.
+Built by **[Sreerevanth](https://github.com/sreerevanth)** and contributors · [MIT License](LICENSE)
 
 </div>

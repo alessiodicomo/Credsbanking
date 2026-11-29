@@ -6,8 +6,8 @@ how much comes in, how seasonal it is, how much arrives as cash, and what goes o
 
 from __future__ import annotations
 
-import io
 import csv
+import io
 import random
 from dataclasses import dataclass, field
 from datetime import date, timedelta

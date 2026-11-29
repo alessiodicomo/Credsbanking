@@ -1,0 +1,38 @@
+name: 🏛️ Scheme rule update
+description: A scheme rule is wrong, out of date, or a scheme is missing
+title: "[Scheme]: "
+labels: ["area: scheme-data", "needs triage"]
+body:
+  - type: input
+    id: scheme
+    attributes:
+      label: Scheme
+      placeholder: e.g. PM MUDRA Yojana – Tarun Plus
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change?
+      options:
+        - A rule is wrong
+        - A rule changed (new circular / guideline)
+        - A scheme is missing
+        - A source link is broken
+        - Translation is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: A government, RBI, SIDBI, NABARD or bank page. Rules without an official source can't be added.
+      placeholder: https://
+    validations:
+      required: true

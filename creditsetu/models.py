@@ -46,7 +46,7 @@ class Applicant:
 
 @dataclass
 class Transaction:
-    date: "object"        # datetime.date
+    date: object        # datetime.date
     description: str
     amount: float         # always positive
     direction: str        # "CR" (money in) or "DR" (money out)

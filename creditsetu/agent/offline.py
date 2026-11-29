@@ -293,6 +293,7 @@ class OfflineAgent:
 
     def load_demo(self) -> list[dict]:
         from pathlib import Path
+
         from ..statement import read_statement
         sample = Path(__file__).resolve().parents[2] / "data" / "sample_statement_sunita.csv"
         self.s.applicant = Applicant(
@@ -362,6 +363,7 @@ class OfflineAgent:
             return self.load_demo()
         if re.search(r"sample statement|सैंपल", low):
             from pathlib import Path
+
             from ..statement import read_statement
             sample = Path(__file__).resolve().parents[2] / "data" / "sample_statement_sunita.csv"
             return self.statement_loaded(read_statement(sample), "sample statement" if self.s.lang == "en" else "सैंपल स्टेटमेंट")

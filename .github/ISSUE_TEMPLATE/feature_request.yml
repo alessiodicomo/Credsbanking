@@ -1,0 +1,38 @@
+name: ✨ Feature request
+description: Suggest an improvement or a new feature
+title: "[Feature]: "
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who is this for, and what problem does it solve?
+      description: For example, a business owner, a bank officer, an SHG coordinator, or a developer using the API.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: CreditSetu's non-negotiables
+      description: See CONTRIBUTING.md.
+      options:
+        - label: This keeps every eligibility claim cited, and never lets the score see protected attributes
+          required: true
+        - label: This keeps the owner's explicit approval before anything reaches a bank
+          required: true
+  - type: checkboxes
+    id: swoc
+    attributes:
+      label: Social Winter of Code
+      options:
+        - label: I'm a SWoC Season 7 contributor and would like to work on this (a maintainer will set the level)

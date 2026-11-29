@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Optional
 
 from ..case import analyze, build_package
-from ..models import Applicant
 from ..schemes import load_rules
 from ..statement import read_statement
 from .offline import CaseState, OfflineAgent
