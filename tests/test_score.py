@@ -2,7 +2,7 @@
 
 import pytest
 
-from creditsetu.score import _inr, emi
+from credsbanking.score import _inr, emi
 
 
 @pytest.mark.parametrize(
@@ -38,7 +38,7 @@ def test_emi_bank_calculator_benchmark():
        Standard bank formula: E = P * r * (1+r)^n / ((1+r)^n - 1)
        r = 12 / 12 / 100 = 0.01; n = 12 -> EMI = 8,884.88 INR (SBI / HDFC benchmark).
     2. Principal: 50,000 INR, 5.0% annual interest (PM Vishwakarma Scheme), 18 months.
-       r = 5 / 12 / 100 = 0.0041667; n = 18 -> EMI = 2,886.22 INR.
+       r = 5 / 12 / 100 = 0.0041667; n = 18 -> EMI = 2,889.03 INR.
     """
     # 1 Lakh at 12% for 1 year
     emi_1 = emi(100000.0, 12.0, 12)
